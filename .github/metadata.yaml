@@ -1,0 +1,11 @@
+description: "Swift implementation of the Resource Interchange File Format (RIFF) and its WAVE form: sampled sound to and from bytes."
+topics:
+  - standards
+  - microsoft
+  - riff
+  - wav
+  - audio
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: standards
