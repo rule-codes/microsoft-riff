@@ -1,6 +1,6 @@
 public import Byte
 
-extension RIFF {
+extension Microsoft.RIFF {
     /// An identifier and the bytes it tags.
     public struct Chunk: Hashable, Sendable {
         public var identifier: Identifier

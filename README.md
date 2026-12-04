@@ -1,10 +1,10 @@
 # microsoft-riff
 
-Use this package to read or write a `.wav` file, or any other file in the Resource Interchange File Format, as bytes. `RIFF.Form` is a whole file: a four-byte form type and a list of `RIFF.Chunk`s, each a four-byte `RIFF.Identifier` and its data. `RIFF.serialize` and `RIFF.parse` take a form to bytes and back. `RIFF.WAVE` is the WAVE form on top of that: a `Format` (encoding, channels, rate, bits) and the bytes of the samples, with whole numbers of one to thirty-two bits and thirty-two-bit and sixty-four-bit floating point ready as arrays. Reading and writing the file itself is the caller's. The format follows the Multimedia Programming Interface and Data Specifications 1.0 (IBM and Microsoft, 1991) and, for encodings other than whole numbers, the New Multimedia Data Types and Data Techniques revision (Microsoft, 1994).
+Use this package to read or write a `.wav` file, or any other file in the Resource Interchange File Format, as bytes. `Microsoft.RIFF.Form` is a whole file: a four-byte form type and a list of `Microsoft.RIFF.Chunk`s, each a four-byte `Microsoft.RIFF.Identifier` and its data. `Microsoft.RIFF.serialize` and `Microsoft.RIFF.parse` take a form to bytes and back. `Microsoft.RIFF.WAVE` is the WAVE form on top of that: a `Format` (encoding, channels, rate, bits) and the bytes of the samples, with whole numbers of one to thirty-two bits and thirty-two-bit and sixty-four-bit floating point ready as arrays. Reading and writing the file itself is the caller's. The format follows the Multimedia Programming Interface and Data Specifications 1.0 (IBM and Microsoft, 1991) and, for encodings other than whole numbers, the New Multimedia Data Types and Data Techniques revision (Microsoft, 1994).
 
 ## Laws
 
-- An identifier is exactly four bytes. `RIFF.Identifier("fmt ")` keeps the trailing space; text that is not four bytes of UTF-8 gives `nil`.
+- An identifier is exactly four bytes. `Microsoft.RIFF.Identifier("fmt ")` keeps the trailing space; text that is not four bytes of UTF-8 gives `nil`.
 - A form is written as `RIFF`, the 32-bit length of what follows, the form type, and every chunk in order: its identifier, the 32-bit length of its data, the data, and one zero byte when that length is odd. Every number is least significant byte first.
 - Writing fails with `.size` when a chunk or the whole form does not fit a 32-bit length.
 - Reading what was written gives the form back.

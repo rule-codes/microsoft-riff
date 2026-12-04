@@ -1,4 +1,4 @@
-extension RIFF {
+extension Microsoft.RIFF {
     public enum Error: Swift.Error, Hashable, Sendable {
         /// The bytes do not start with `RIFF`.
         case signature

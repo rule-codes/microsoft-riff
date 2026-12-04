@@ -4,23 +4,23 @@ import PackageDescription
 let package = Package(
     name: "microsoft-riff",
     platforms: [.macOS(.v27), .iOS(.v27), .tvOS(.v27), .watchOS(.v27), .visionOS(.v27)],
-    products: [.library(name: "RIFF", targets: ["RIFF"])],
+    products: [.library(name: "Microsoft RIFF", targets: ["Microsoft RIFF"])],
     dependencies: [
         .package(url: "https://github.com/rule-codes/binary", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
     ],
     targets: [
         .target(
-            name: "RIFF",
+            name: "Microsoft RIFF",
             dependencies: [
                 .product(name: "Binary", package: "binary"),
                 .product(name: "Byte", package: "byte"),
             ]
         ),
         .testTarget(
-            name: "RIFF Tests",
+            name: "Microsoft RIFF Tests",
             dependencies: [
-                .target(name: "RIFF"),
+                .target(name: "Microsoft RIFF"),
                 .product(name: "Byte", package: "byte"),
             ]
         ),

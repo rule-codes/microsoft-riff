@@ -1,4 +1,4 @@
-extension RIFF {
+extension Microsoft.RIFF {
     /// A whole RIFF file: what kind of content it holds, and its chunks in order.
     public struct Form: Hashable, Sendable {
         public var type: Identifier
@@ -11,9 +11,9 @@ extension RIFF {
     }
 }
 
-extension RIFF.Form {
+extension Microsoft.RIFF.Form {
     /// The first chunk with this identifier, if there is one.
-    public func chunk(_ identifier: RIFF.Identifier) -> RIFF.Chunk? {
+    public func chunk(_ identifier: Microsoft.RIFF.Identifier) -> Microsoft.RIFF.Chunk? {
         chunks.first { $0.identifier == identifier }
     }
 }

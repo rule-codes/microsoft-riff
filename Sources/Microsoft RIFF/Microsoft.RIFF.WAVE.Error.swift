@@ -1,4 +1,4 @@
-extension RIFF.WAVE {
+extension Microsoft.RIFF.WAVE {
     public enum Error: Swift.Error, Hashable, Sendable {
         /// The form's type is not `WAVE`.
         case form

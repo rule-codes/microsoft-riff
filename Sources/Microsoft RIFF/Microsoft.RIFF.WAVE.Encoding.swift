@@ -1,4 +1,4 @@
-extension RIFF.WAVE {
+extension Microsoft.RIFF.WAVE {
     /// How one sample is written, by its registered format tag.
     public enum Encoding: Hashable, Sendable {
         /// Tag 1: whole numbers. Eight bits are unsigned around 128; more are signed.
@@ -10,7 +10,7 @@ extension RIFF.WAVE {
     }
 }
 
-extension RIFF.WAVE.Encoding {
+extension Microsoft.RIFF.WAVE.Encoding {
     public init(tag: UInt16) {
         switch tag {
         case 1: self = .integer

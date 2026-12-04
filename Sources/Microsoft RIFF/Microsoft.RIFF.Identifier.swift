@@ -1,6 +1,6 @@
 public import Byte
 
-extension RIFF {
+extension Microsoft.RIFF {
     /// The four bytes that name a chunk or a form type, such as `WAVE`, `data` and `fmt` with its trailing space.
     public struct Identifier: Hashable, Sendable {
         public let first: Byte
@@ -17,7 +17,7 @@ extension RIFF {
     }
 }
 
-extension RIFF.Identifier {
+extension Microsoft.RIFF.Identifier {
     /// The identifier spelled by `text`; `nil` unless the text is exactly four bytes of UTF-8.
     public init?(_ text: String) {
         let bytes = text.utf8.map(Byte.init(bitPattern:))
@@ -31,13 +31,13 @@ extension RIFF.Identifier {
         self.init(Byte(bitPattern: first), Byte(bitPattern: second), Byte(bitPattern: third), Byte(bitPattern: fourth))
     }
 
-    public static let riff = RIFF.Identifier(codes: 0x52, 0x49, 0x46, 0x46)
-    public static let wave = RIFF.Identifier(codes: 0x57, 0x41, 0x56, 0x45)
-    public static let format = RIFF.Identifier(codes: 0x66, 0x6D, 0x74, 0x20)
-    public static let fact = RIFF.Identifier(codes: 0x66, 0x61, 0x63, 0x74)
-    public static let data = RIFF.Identifier(codes: 0x64, 0x61, 0x74, 0x61)
+    public static let riff = Microsoft.RIFF.Identifier(codes: 0x52, 0x49, 0x46, 0x46)
+    public static let wave = Microsoft.RIFF.Identifier(codes: 0x57, 0x41, 0x56, 0x45)
+    public static let format = Microsoft.RIFF.Identifier(codes: 0x66, 0x6D, 0x74, 0x20)
+    public static let fact = Microsoft.RIFF.Identifier(codes: 0x66, 0x61, 0x63, 0x74)
+    public static let data = Microsoft.RIFF.Identifier(codes: 0x64, 0x61, 0x74, 0x61)
 }
 
-extension RIFF.Identifier: CustomStringConvertible {
+extension Microsoft.RIFF.Identifier: CustomStringConvertible {
     public var description: String { String(decoding: bytes, as: UTF8.self) }
 }

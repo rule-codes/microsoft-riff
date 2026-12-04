@@ -1,6 +1,6 @@
 public import Byte
 
-extension RIFF {
+extension Microsoft.RIFF {
     /// The WAVE form: sampled sound as a format and the bytes of its samples.
     ///
     /// The sample bytes run tick by tick, each tick's channels together, every sample least significant byte first.
@@ -15,7 +15,7 @@ extension RIFF {
     }
 }
 
-extension RIFF.WAVE {
+extension Microsoft.RIFF.WAVE {
     /// The number of ticks the sample bytes hold: whole blocks only.
     public var count: Int {
         let alignment = Int(format.alignment)

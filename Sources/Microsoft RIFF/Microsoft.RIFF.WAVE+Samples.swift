@@ -1,7 +1,7 @@
 internal import Binary
 internal import Byte
 
-extension RIFF.WAVE {
+extension Microsoft.RIFF.WAVE {
     /// Sixteen-bit whole-number samples, tick by tick, each tick's channels together.
     /// Fails with `.channels` for no channels and with `.count` when the samples do not fill every channel equally.
     public init(rate: UInt32, channels: UInt16, integers: [Int16]) throws(Error) {

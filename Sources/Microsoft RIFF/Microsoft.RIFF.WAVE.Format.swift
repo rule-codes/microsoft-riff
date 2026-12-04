@@ -1,4 +1,4 @@
-extension RIFF.WAVE {
+extension Microsoft.RIFF.WAVE {
     /// What the format chunk says about the samples.
     public struct Format: Hashable, Sendable {
         public var encoding: Encoding
@@ -17,7 +17,7 @@ extension RIFF.WAVE {
     }
 }
 
-extension RIFF.WAVE.Format {
+extension Microsoft.RIFF.WAVE.Format {
     /// Bytes in one tick: every channel's sample, each in whole bytes. Wraps as the 16-bit field does.
     public var alignment: UInt16 { channels &* ((bits &+ 7) / 8) }
 

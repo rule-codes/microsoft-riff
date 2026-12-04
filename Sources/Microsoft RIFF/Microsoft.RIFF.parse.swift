@@ -1,7 +1,7 @@
 internal import Binary
 public import Byte
 
-extension RIFF {
+extension Microsoft.RIFF {
     /// The form these bytes hold.
     ///
     /// Fails with `.signature` when they do not start with `RIFF` and with `.truncated` when they end before
