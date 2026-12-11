@@ -1,11 +1,7 @@
 extension Microsoft.RIFF.WAVE {
-    /// How one sample is written, by its registered format tag.
-    public enum Encoding: Hashable, Sendable {
-        /// Tag 1: whole numbers. Eight bits are unsigned around 128; more are signed.
+    @frozen public enum Encoding: Hashable, Sendable {
         case integer
-        /// Tag 3: IEEE floating point, nominally within -1 and 1.
         case float
-        /// Any other registered tag.
         case other(UInt16)
     }
 }

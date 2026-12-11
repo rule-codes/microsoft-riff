@@ -4,12 +4,6 @@ public import Byte
 extension Microsoft.RIFF.WAVE {
     private static let extensible: UInt16 = 0xFFFE
 
-    /// Reads a WAVE form.
-    ///
-    /// Fails with `.form` when the form's type is not `WAVE`, with `.format` when it has no format chunk of
-    /// sixteen bytes or more, and with `.data` when it has no data chunk. The format's block alignment and
-    /// byte rate are not kept: they follow from the channels, the bits and the rate. An extensible format
-    /// is read as the encoding its sub-format names. Every other chunk is dropped.
     public init(_ form: Microsoft.RIFF.Form) throws(Error) {
         guard form.type == .wave else { throw .form }
         guard let header = form.chunk(.format)?.data, header.count >= 16 else { throw .format }
@@ -30,8 +24,6 @@ extension Microsoft.RIFF.WAVE {
         )
     }
 
-    /// The WAVE form of this sound: a format chunk, a fact chunk with the number of ticks for every
-    /// encoding but whole numbers, and the data chunk.
     public var form: Microsoft.RIFF.Form {
         var header: [Byte] = []
         format.encoding.tag.bytes(into: &header, endianness: .little)
@@ -60,7 +52,6 @@ extension Microsoft.RIFF.WAVE {
 }
 
 extension Microsoft.RIFF.WAVE {
-    /// The bytes of a `.wav` file. Fails with `.size` when the sound does not fit a 32-bit size.
     public func serialize() throws(Microsoft.RIFF.Error) -> [Byte] {
         try Microsoft.RIFF.serialize(form)
     }

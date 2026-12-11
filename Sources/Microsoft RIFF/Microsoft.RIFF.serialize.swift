@@ -2,7 +2,6 @@ internal import Binary
 public import Byte
 
 extension Microsoft.RIFF {
-    /// The form as the bytes of a file. Fails with `.size` when a chunk or the whole does not fit a 32-bit size.
     public static func serialize<Output>(
         _ form: Form,
         into output: inout Output

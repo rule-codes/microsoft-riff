@@ -1,8 +1,7 @@
 public import Byte
 
 extension Microsoft.RIFF {
-    /// The four bytes that name a chunk or a form type, such as `WAVE`, `data` and `fmt` with its trailing space.
-    public struct Identifier: Hashable, Sendable {
+    @frozen public struct Identifier: Hashable, Sendable {
         public let first: Byte
         public let second: Byte
         public let third: Byte
@@ -18,7 +17,6 @@ extension Microsoft.RIFF {
 }
 
 extension Microsoft.RIFF.Identifier {
-    /// The identifier spelled by `text`; `nil` unless the text is exactly four bytes of UTF-8.
     public init?(_ text: String) {
         let bytes = text.utf8.map(Byte.init(bitPattern:))
         guard bytes.count == 4 else { return nil }

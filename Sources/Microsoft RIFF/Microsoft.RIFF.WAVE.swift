@@ -1,10 +1,7 @@
 public import Byte
 
 extension Microsoft.RIFF {
-    /// The WAVE form: sampled sound as a format and the bytes of its samples.
-    ///
-    /// The sample bytes run tick by tick, each tick's channels together, every sample least significant byte first.
-    public struct WAVE: Hashable, Sendable {
+    @frozen public struct WAVE: Hashable, Sendable {
         public var format: Format
         public var data: [Byte]
 
@@ -16,7 +13,6 @@ extension Microsoft.RIFF {
 }
 
 extension Microsoft.RIFF.WAVE {
-    /// The number of ticks the sample bytes hold: whole blocks only.
     public var count: Int {
         let alignment = Int(format.alignment)
         return alignment == 0 ? 0 : data.count / alignment

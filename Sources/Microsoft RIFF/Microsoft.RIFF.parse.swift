@@ -2,11 +2,6 @@ internal import Binary
 public import Byte
 
 extension Microsoft.RIFF {
-    /// The form these bytes hold.
-    ///
-    /// Fails with `.signature` when they do not start with `RIFF` and with `.truncated` when they end before
-    /// a header or a chunk they announce does. Bytes after the announced end are ignored, and so is a
-    /// missing padding byte after the last chunk.
     public static func parse(_ bytes: [Byte]) throws(Error) -> Form {
         guard bytes.count >= 4 else { throw .truncated }
         guard Array(bytes[0..<4]) == Identifier.riff.bytes else { throw .signature }
