@@ -26,6 +26,7 @@ extension Microsoft.RIFF.WAVE {
 
     public var form: Microsoft.RIFF.Form {
         var header: [Byte] = []
+        header.reserveCapacity(18)
         format.encoding.tag.bytes(into: &header, endianness: .little)
         format.channels.bytes(into: &header, endianness: .little)
         format.rate.bytes(into: &header, endianness: .little)

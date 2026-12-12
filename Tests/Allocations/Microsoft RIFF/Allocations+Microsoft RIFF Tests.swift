@@ -25,5 +25,25 @@
                 } catch {}
             }
         }
+
+        @Test
+        func `Microsoft RIFF serialization counted by hand`() throws {
+            let wave = try Microsoft.RIFF.WAVE(rate: 8000, channels: 2, integers: [0, 1, -1, 2])
+            let form = wave.form
+            var output: [Byte] = []
+            output.reserveCapacity(1024)
+            Self.record("Microsoft.RIFF.WAVE.form", expected: 2) { Benchmark.consume(wave.form) }
+            Self.record("Microsoft.RIFF.WAVE.serialize()", expected: 3) {
+                do { Benchmark.consume(try wave.serialize()) } catch {}
+            }
+            Self.record("Microsoft.RIFF.serialize(_:)", expected: 1) {
+                do { Benchmark.consume(try Microsoft.RIFF.serialize(form)) } catch {}
+            }
+            Self.record("Microsoft.RIFF.serialize(_:into:)", expected: 0) {
+                output.removeAll(keepingCapacity: true)
+                do { try Microsoft.RIFF.serialize(form, into: &output) } catch {}
+                Benchmark.consume(output.count)
+            }
+        }
     }
 #endif
