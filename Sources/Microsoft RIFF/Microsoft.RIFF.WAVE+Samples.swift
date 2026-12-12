@@ -35,7 +35,8 @@ extension Microsoft.RIFF.WAVE {
         for sample in wholes {
             guard (-top..<top).contains(Int64(sample)) else { throw .range }
             let written = width == 1 ? sample + 128 : sample
-            data += UInt32(bitPattern: written).bytes(endianness: .little).prefix(width)
+            UInt32(bitPattern: written).bytes(into: &data, endianness: .little)
+            data.removeLast(4 - width)
         }
         self.init(format: Format(encoding: .integer, channels: channels, rate: rate, bits: bits), data: data)
     }
