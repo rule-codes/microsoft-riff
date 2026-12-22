@@ -1,5 +1,5 @@
 extension Microsoft.RIFF.WAVE {
-    @frozen public enum Encoding: Hashable, Sendable {
+    @frozen public enum Encoding: Hashable {
         case integer
         case float
         case other(UInt16)

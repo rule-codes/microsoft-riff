@@ -1,7 +1,7 @@
 public import Byte
 
 extension Microsoft.RIFF {
-    @frozen public struct Identifier: Hashable, Sendable {
+    @frozen public struct Identifier: Hashable {
         public let first: Byte
         public let second: Byte
         public let third: Byte

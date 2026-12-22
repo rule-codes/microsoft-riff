@@ -1,5 +1,5 @@
 extension Microsoft.RIFF {
-    @frozen public struct Form: Hashable, Sendable {
+    @frozen public struct Form: Hashable {
         public var type: Identifier
         public var chunks: [Chunk]
 

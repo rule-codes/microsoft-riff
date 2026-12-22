@@ -1,5 +1,5 @@
 extension Microsoft.RIFF.WAVE {
-    @frozen public struct Format: Hashable, Sendable {
+    @frozen public struct Format: Hashable {
         public var encoding: Encoding
         public var channels: UInt16
         public var rate: UInt32
