@@ -46,7 +46,7 @@ extension Microsoft.RIFF.WAVE {
 
     private static func short(_ bytes: [Byte], at offset: Int) -> UInt16 {
         guard let value = UInt16(bytes: bytes[offset..<(offset + 2)], endianness: .little) else {
-            preconditionFailure("A two-byte slice always decodes as UInt16")
+            preconditionFailure()
         }
         return value
     }

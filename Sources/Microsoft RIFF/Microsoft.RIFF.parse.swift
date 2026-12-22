@@ -29,7 +29,7 @@ extension Microsoft.RIFF {
 
     private static func size(_ bytes: [Byte], at offset: Int) -> UInt32 {
         guard let value = UInt32(bytes: bytes[offset..<(offset + 4)], endianness: .little) else {
-            preconditionFailure("A four-byte slice always decodes as UInt32")
+            preconditionFailure()
         }
         return value
     }
