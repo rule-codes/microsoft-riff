@@ -6,7 +6,7 @@ let package = Package(
     platforms: [.macOS(.v27), .iOS(.v27), .tvOS(.v27), .watchOS(.v27), .visionOS(.v27)],
     products: [.library(name: "Microsoft RIFF", targets: ["Microsoft RIFF"])],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/microsoft", branch: "main"),
+        .package(url: "https://github.com/rule-codes/microsoft-publications", branch: "main"),
         .package(url: "https://github.com/rule-codes/binary", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
     ],
@@ -14,7 +14,7 @@ let package = Package(
         .target(
             name: "Microsoft RIFF",
             dependencies: [
-                .product(name: "Microsoft", package: "microsoft"),
+                .product(name: "Microsoft", package: "microsoft-publications"),
                 .product(name: "Binary", package: "binary"),
                 .product(name: "Byte", package: "byte"),
             ]
