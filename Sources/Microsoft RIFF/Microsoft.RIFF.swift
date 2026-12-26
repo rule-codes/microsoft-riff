@@ -1,3 +1,3 @@
 extension Microsoft {
-    @frozen public enum RIFF {}
+    public enum RIFF {}
 }
