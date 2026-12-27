@@ -88,6 +88,29 @@ extension `Microsoft RIFF Tests` {
             var long = written
             long[16] = Byte(bitPattern: 5)
             #expect(throws: Microsoft.RIFF.Error.truncated) { try Microsoft.RIFF.parse(long) }
+            #expect(throws: Microsoft.RIFF.Error.truncated) { try Microsoft.RIFF.parse(Array(written.prefix(3))) }
+            #expect(throws: Microsoft.RIFF.Error.signature) { try Microsoft.RIFF.parse(`Microsoft RIFF Tests`.bytes([1, 2, 3, 4])) }
+            #expect(throws: Microsoft.RIFF.Error.truncated) { try Microsoft.RIFF.parse(Array(written.prefix(4))) }
+        }
+
+        @Test
+        func `Bytes left at the end that are too few for a chunk's head are refused`() throws {
+            let written = try Microsoft.RIFF.serialize(Microsoft.RIFF.Form(type: .wave, chunks: []))
+            for extra in 1...7 {
+                var bytes = written + [Byte](repeating: Byte(bitPattern: 0x20), count: extra)
+                bytes[4] = Byte(bitPattern: UInt8(4 + extra))
+                #expect(throws: Microsoft.RIFF.Error.truncated) { try Microsoft.RIFF.parse(bytes) }
+            }
+        }
+
+        @Test
+        func `A form too large for its 32-bit size is refused before a byte is written`() {
+            let chunk = Microsoft.RIFF.Chunk(.data, [Byte](repeating: Byte(bitPattern: 0), count: 1 << 24))
+            var output = `Microsoft RIFF Tests`.bytes([7])
+            #expect(throws: Microsoft.RIFF.Error.size) {
+                try Microsoft.RIFF.serialize(Microsoft.RIFF.Form(type: .wave, chunks: Array(repeating: chunk, count: 256)), into: &output)
+            }
+            #expect(output == `Microsoft RIFF Tests`.bytes([7]))
         }
     }
 
@@ -154,6 +177,10 @@ extension `Microsoft RIFF Tests` {
             #expect(throws: Microsoft.RIFF.WAVE.Error.format) {
                 try Microsoft.RIFF.WAVE(Microsoft.RIFF.Form(type: .wave, chunks: [Microsoft.RIFF.Chunk(.format, `Microsoft RIFF Tests`.bytes([1, 0, 1, 0])), wave.form.chunks[1]]))
             }
+            let short = Array(wave.form.chunks[0].data.prefix(15))
+            #expect(throws: Microsoft.RIFF.WAVE.Error.format) {
+                try Microsoft.RIFF.WAVE(Microsoft.RIFF.Form(type: .wave, chunks: [Microsoft.RIFF.Chunk(.format, short), wave.form.chunks[1]]))
+            }
             #expect(throws: Microsoft.RIFF.WAVE.Error.data) { try Microsoft.RIFF.WAVE(Microsoft.RIFF.Form(type: .wave, chunks: [wave.form.chunks[0]])) }
         }
 
@@ -166,6 +193,29 @@ extension `Microsoft RIFF Tests` {
         }
 
         @Test
+        func `A sound whose samples have no width holds none`() {
+            let wave = Microsoft.RIFF.WAVE(
+                format: Microsoft.RIFF.WAVE.Format(encoding: .integer, channels: 1, rate: 8000, bits: 0),
+                data: `Microsoft RIFF Tests`.bytes([1, 2, 3])
+            )
+            #expect(wave.count == 0 && wave.wholes == nil)
+        }
+
+        @Test
+        func `Bytes after the last whole sample are left out`() {
+            func wave(_ encoding: Microsoft.RIFF.WAVE.Encoding, _ bits: UInt16, _ bytes: [UInt8]) -> Microsoft.RIFF.WAVE {
+                Microsoft.RIFF.WAVE(
+                    format: Microsoft.RIFF.WAVE.Format(encoding: encoding, channels: 1, rate: 8000, bits: bits),
+                    data: `Microsoft RIFF Tests`.bytes(bytes)
+                )
+            }
+            #expect(wave(.integer, 16, [1, 0, 2]).integers == [1])
+            #expect(wave(.float, 32, [0, 0, 0x80, 0x3F, 0, 0, 0]).floats == [1])
+            #expect(wave(.float, 64, [0, 0, 0, 0, 0, 0, 0xF0, 0x3F, 0, 0, 0, 0, 0, 0, 0]).doubles == [1])
+            #expect(wave(.integer, 24, [1]).wholes == [])
+        }
+
+        @Test
         func `Other encodings keep their tag and their bytes`() throws {
             let wave = Microsoft.RIFF.WAVE(
                 format: Microsoft.RIFF.WAVE.Format(encoding: .other(7), channels: 1, rate: 8000, bits: 8),
@@ -173,7 +223,7 @@ extension `Microsoft RIFF Tests` {
             )
             #expect(Microsoft.RIFF.WAVE.Encoding(tag: 7) == .other(7) && Microsoft.RIFF.WAVE.Encoding(tag: 1) == .integer && Microsoft.RIFF.WAVE.Encoding(tag: 3) == .float)
             #expect(try Microsoft.RIFF.WAVE(Microsoft.RIFF.parse(wave.serialize())) == wave)
-            #expect(wave.integers == nil && wave.floats == nil && wave.count == 3)
+            #expect(wave.integers == nil && wave.floats == nil && wave.doubles == nil && wave.count == 3)
         }
 
         @Test
@@ -199,6 +249,13 @@ extension `Microsoft RIFF Tests` {
             #expect(wave.data == `Microsoft RIFF Tests`.bytes([128, 0, 255, 127]))
             let read = Microsoft.RIFF.WAVE(format: wave.format, data: `Microsoft RIFF Tests`.bytes([128, 0, 255]))
             #expect(read.wholes == [0, -128, 127])
+        }
+
+        @Test
+        func `Every eight-bit whole number is its byte less 128`() throws {
+            let wave = try Microsoft.RIFF.WAVE(rate: 8000, channels: 1, bits: 8, wholes: Array(-128...127))
+            #expect(wave.data == `Microsoft RIFF Tests`.bytes(Array(0...255)))
+            #expect(wave.wholes == Array(-128...127))
         }
 
         @Test

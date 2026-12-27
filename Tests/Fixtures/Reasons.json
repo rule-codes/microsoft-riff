@@ -1,0 +1,16 @@
+[
+  {
+    "place": "Sources/Microsoft RIFF/Swift.Span where Element == Byte.swift part index",
+    "digest": "4345ea1a24a11458-667a7d6098a7adc7",
+    "claim": "safe",
+    "reason": "extracting(droppingFirst:) of the standard library stops only for a negative number and gives an empty span where the number passes the end. part(from:count:) is internal, and its callers hand over only literals of 0 and above, the Int of a UInt32, that Int less 4 after parse has tested size >= 4, or in samples a width that integers, floats, doubles and wholes make at least 1.",
+    "writer": 10012
+  },
+  {
+    "place": "Sources/Microsoft RIFF/Swift.Span where Element == Byte.swift part unseen",
+    "digest": "74c20042e4c346ae-667a7d6098a7adc7",
+    "claim": "safe",
+    "reason": "extracting(first:) of the standard library stops only for a negative number and gives the whole span where the number passes the end. part(from:count:) is internal, and its callers hand over only literals of 0 and above, the Int of a UInt32, that Int less 4 after parse has tested size >= 4, or in samples a width that integers, floats, doubles and wholes make at least 1. Left out, count is Int.max.",
+    "writer": 10012
+  }
+]

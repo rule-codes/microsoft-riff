@@ -6,19 +6,22 @@ extension Microsoft.RIFF.WAVE {
 
     public init(_ form: Microsoft.RIFF.Form) throws(Error) {
         guard form.type == .wave else { throw .form }
-        guard let header = form.chunk(.format)?.data, header.count >= 16 else { throw .format }
+        guard let header = form.chunk(.format)?.data,
+            var tag = Self.short(header[...]),
+            let channels = Self.short(header.dropFirst(2)),
+            let rate = UInt32(bytes: header.dropFirst(4).prefix(4), endianness: .little),
+            let bits = Self.short(header.dropFirst(14))
+        else { throw .format }
         guard let samples = form.chunk(.data)?.data else { throw .data }
-        var tag = Self.short(header, at: 0)
-        if tag == Self.extensible, header.count >= 26 {
-            tag = Self.short(header, at: 24)
+        if tag == Self.extensible, let format = Self.short(header.dropFirst(24)) {
+            tag = format
         }
-        guard let rate = UInt32(bytes: header[4..<8], endianness: .little) else { throw .format }
         self.init(
             format: Format(
                 encoding: Encoding(tag: tag),
-                channels: Self.short(header, at: 2),
+                channels: channels,
                 rate: rate,
-                bits: Self.short(header, at: 14)
+                bits: bits
             ),
             data: samples
         )
@@ -44,11 +47,8 @@ extension Microsoft.RIFF.WAVE {
         )
     }
 
-    private static func short(_ bytes: [Byte], at offset: Int) -> UInt16 {
-        guard let value = UInt16(bytes: bytes[offset..<(offset + 2)], endianness: .little) else {
-            preconditionFailure()
-        }
-        return value
+    private static func short(_ bytes: ArraySlice<Byte>) -> UInt16? {
+        UInt16(bytes: bytes.prefix(2), endianness: .little)
     }
 }
 

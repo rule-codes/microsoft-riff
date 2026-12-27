@@ -29,14 +29,17 @@ extension Microsoft.RIFF.WAVE {
         guard (1...32).contains(bits) else { throw .bits }
         guard wholes.count % Int(channels) == 0 else { throw .count }
         let width = Int(bits + 7) / 8
-        let top = Int64(1) << (width * 8 - 1)
+        let shift = 32 - width * 8
         var data: [Byte] = []
         data.reserveCapacity(wholes.count * width)
         for sample in wholes {
-            guard (-top..<top).contains(Int64(sample)) else { throw .range }
-            let written = width == 1 ? sample + 128 : sample
-            UInt32(bitPattern: written).bytes(into: &data, endianness: .little)
-            data.removeLast(4 - width)
+            var pattern = UInt32(bitPattern: sample)
+            guard Int32(bitPattern: pattern << shift) >> shift == sample else { throw .range }
+            if width == 1 { pattern ^= 0x80 }
+            for _ in 0..<width {
+                data.append(Byte(bitPattern: UInt8(truncatingIfNeeded: pattern)))
+                pattern >>= 8
+            }
         }
         self.init(format: Format(encoding: .integer, channels: channels, rate: rate, bits: bits), data: data)
     }
@@ -54,32 +57,41 @@ extension Microsoft.RIFF.WAVE {
 
     public var integers: [Int16]? {
         guard format.encoding == .integer, format.bits == 16 else { return nil }
-        return stride(from: 0, to: data.count / 2 * 2, by: 2).compactMap { offset in
-            Int16(bytes: data[offset..<(offset + 2)], endianness: .little)
-        }
+        return samples(of: 2) { Int16($0, endianness: .little) }
     }
 
     public var floats: [Float]? {
         guard format.encoding == .float, format.bits == 32 else { return nil }
-        return stride(from: 0, to: data.count / 4 * 4, by: 4).compactMap { offset in
-            UInt32(bytes: data[offset..<(offset + 4)], endianness: .little).map(Float.init(bitPattern:))
-        }
+        return samples(of: 4) { UInt32($0, endianness: .little).map(Float.init(bitPattern:)) }
     }
 
     public var wholes: [Int32]? {
         guard format.encoding == .integer, (1...32).contains(format.bits) else { return nil }
         let width = Int(format.bits + 7) / 8
-        let shift = UInt32(32 - width * 8)
-        return stride(from: 0, to: data.count / width * width, by: width).map { offset in
-            let pattern = data[offset..<(offset + width)].reversed().reduce(UInt32(0)) { $0 << 8 | UInt32($1.bitPattern) }
-            return width == 1 ? Int32(pattern) - 128 : Int32(bitPattern: pattern << shift) >> shift
+        let shift = 32 - width * 8
+        let middle: UInt32 = width == 1 ? 1 << 31 : 0
+        return samples(of: width) { bytes in
+            guard bytes.count == width else { return nil }
+            var pattern: UInt32 = 0
+            for index in bytes.indices { pattern = pattern >> 8 | UInt32(bytes[index].bitPattern) << 24 }
+            return Int32(bitPattern: pattern ^ middle) >> shift
         }
     }
 
     public var doubles: [Double]? {
         guard format.encoding == .float, format.bits == 64 else { return nil }
-        return stride(from: 0, to: data.count / 8 * 8, by: 8).compactMap { offset in
-            UInt64(bytes: data[offset..<(offset + 8)], endianness: .little).map(Double.init(bitPattern:))
+        return samples(of: 8) { UInt64($0, endianness: .little).map(Double.init(bitPattern:)) }
+    }
+
+    @inline(__always)
+    private func samples<Sample>(of width: Int, _ read: (borrowing Swift.Span<Byte>) -> Sample?) -> [Sample] {
+        var samples: [Sample] = []
+        samples.reserveCapacity(data.count / width)
+        var rest = data.span
+        while let sample = read(rest.part(count: width)) {
+            samples.append(sample)
+            rest = rest.part(from: width)
         }
+        return samples
     }
 }

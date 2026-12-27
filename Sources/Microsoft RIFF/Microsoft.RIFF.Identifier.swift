@@ -18,16 +18,9 @@ extension Microsoft.RIFF {
 
 extension Microsoft.RIFF.Identifier {
     public init?(_ text: String) {
-        let utf8 = text.utf8
-        guard utf8.count == 4 else { return nil }
-        var index = utf8.startIndex
-        let first = Byte(bitPattern: utf8[index])
-        utf8.formIndex(after: &index)
-        let second = Byte(bitPattern: utf8[index])
-        utf8.formIndex(after: &index)
-        let third = Byte(bitPattern: utf8[index])
-        utf8.formIndex(after: &index)
-        self.init(first, second, third, Byte(bitPattern: utf8[index]))
+        let codes = text.utf8.span
+        guard codes.count == 4 else { return nil }
+        self.init(codes: codes[0], codes[1], codes[2], codes[3])
     }
 
     public var bytes: [Byte] { [first, second, third, fourth] }
