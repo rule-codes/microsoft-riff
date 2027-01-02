@@ -5,7 +5,7 @@ import Testing
 enum `Microsoft RIFF Tests` {}
 
 extension `Microsoft RIFF Tests` {
-    fileprivate static func bytes(_ values: [UInt8]) -> [Byte] { values.map(Byte.init(bitPattern:)) }
+    fileprivate static func bytes(_ values: [UInt8]) -> [Byte] { [Byte](bitPatterns: values) }
 
     fileprivate static func identifier(_ text: String) -> Microsoft.RIFF.Identifier {
         guard let identifier = Microsoft.RIFF.Identifier(text) else {
